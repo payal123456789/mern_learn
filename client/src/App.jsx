@@ -1,0 +1,167 @@
+import { Routes, Route, Link, useLocation } from 'react-router-dom';
+import { FiHome, FiUsers, FiSettings, FiBell, FiPlus, FiMenu, FiBox, FiLayers } from 'react-icons/fi';
+import ProductsPage from './pages/ProductsPage';
+import CategoriesPage from './pages/CategoriesPage';
+import CustomersPage from './pages/CustomersPage';
+
+const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
+  <Link
+    to={to}
+    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+      currentPath === to
+        ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
+        : 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
+    }`}
+  >
+    <Icon size={18} />
+    {label}
+  </Link>
+);
+
+function DashboardPage() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-800">Dashboard</h1>
+          <p className="text-sm text-slate-500">Welcome back! Here is your customer overview.</p>
+        </div>
+        <button className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+          <FiPlus size={16} />
+          Add Customer
+        </button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {[
+          { title: 'Total Customers', value: '1,248', change: '+12.5%' },
+          { title: 'Active Clients', value: '892', change: '+8.2%' },
+          { title: 'Pending Follow-ups', value: '64', change: '-3.1%' }
+        ].map((card) => (
+          <div key={card.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">{card.title}</p>
+            <div className="mt-3 flex items-end justify-between">
+              <h2 className="text-3xl font-semibold text-slate-800">{card.value}</h2>
+              <span className="text-sm font-medium text-emerald-500">{card.change}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-semibold text-slate-800">Recent Customers</h3>
+            <p className="text-sm text-slate-500">Latest customer activity in the system.</p>
+          </div>
+          <button className="text-sm font-medium text-blue-600">View all</button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead>
+              <tr className="text-left text-sm text-slate-500">
+                <th className="px-3 py-3 font-medium">Name</th>
+                <th className="px-3 py-3 font-medium">Email</th>
+                <th className="px-3 py-3 font-medium">Company</th>
+                <th className="px-3 py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+              <tr>
+                <td className="px-3 py-3">Ava Martinez</td>
+                <td className="px-3 py-3">ava@example.com</td>
+                <td className="px-3 py-3">BluePeak</td>
+                <td className="px-3 py-3">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">Active</span>
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3 py-3">Noah Kim</td>
+                <td className="px-3 py-3">noah@example.com</td>
+                <td className="px-3 py-3">Northwind</td>
+                <td className="px-3 py-3">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">Pending</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const location = useLocation();
+  const currentPath = location.pathname;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="flex min-h-screen flex-col lg:flex-row">
+        <aside className="w-full border-b border-slate-200 bg-white px-4 py-4 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-6">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-semibold text-white">
+              CM
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-800">Customer Hub</h2>
+              <p className="text-sm text-slate-500">Management System</p>
+            </div>
+          </div>
+
+          <nav className="space-y-2">
+            <SidebarLink to="/" icon={FiHome} label="Dashboard" currentPath={currentPath} />
+            <SidebarLink to="/customers" icon={FiUsers} label="Customers" currentPath={currentPath} />
+            <SidebarLink to="/products" icon={FiBox} label="Products" currentPath={currentPath} />
+            <SidebarLink to="/categories" icon={FiLayers} label="Categories" currentPath={currentPath} />
+            <SidebarLink to="/settings" icon={FiSettings} label="Settings" currentPath={currentPath} />
+          </nav>
+        </aside>
+
+        <main className="flex-1">
+          <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button className="rounded-xl border border-slate-200 p-2 text-slate-600 lg:hidden">
+                  <FiMenu size={18} />
+                </button>
+                <div>
+                  <p className="text-sm text-slate-500">Good morning</p>
+                  <h3 className="font-semibold text-slate-800">Welcome back</h3>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:border-blue-200 hover:text-blue-600">
+                  <FiBell size={18} />
+                </button>
+                <div className="flex items-center gap-3 rounded-xl bg-slate-100 px-3 py-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+                    AD
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">Admin</p>
+                    <p className="text-xs text-slate-500">Super Admin</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div className="p-4 sm:p-6">
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/settings" element={<div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">Settings page coming soon.</div>} />
+            </Routes>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default App;
