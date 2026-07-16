@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
-import { FiHome, FiUsers, FiSettings, FiBell, FiPlus, FiMenu, FiBox, FiLayers } from 'react-icons/fi';
+import { FiHome, FiUsers, FiSettings, FiBell, FiPlus, FiMenu, FiBox, FiLayers, FiLogOut } from 'react-icons/fi';
 import ProductsPage from './pages/ProductsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import CustomersPage from './pages/CustomersPage';
+import { loginUser, logoutUser, registerUser } from './services/api';
 
 const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
   <Link
@@ -79,7 +81,7 @@ function DashboardPage() {
               <tr>
                 <td className="px-3 py-3">Noah Kim</td>
                 <td className="px-3 py-3">noah@example.com</td>
-                <td className="px-3 py-3">Northwind</td>
+                <td className="px-3 py-3">noah@example.com</td>
                 <td className="px-3 py-3">
                   <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">Pending</span>
                 </td>
@@ -92,9 +94,177 @@ function DashboardPage() {
   );
 }
 
+function AuthPage({ authMode, setAuthMode, formData, setFormData, onSubmit, error, loading }) {
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-lg shadow-slate-200">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-xl font-semibold text-white">
+            CM
+          </div>
+          <h2 className="text-2xl font-semibold text-slate-800">Customer Hub</h2>
+          <p className="mt-2 text-sm text-slate-500">Sign in or create an account to continue.</p>
+        </div>
+
+        <div className="mb-6 flex rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => setAuthMode('login')}
+            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
+              authMode === 'login' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            onClick={() => setAuthMode('register')}
+            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
+              authMode === 'register' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            Register
+          </button>
+        </div>
+
+        <form className="space-y-4" onSubmit={onSubmit}>
+          {authMode === 'register' && (
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">Name</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none ring-0 transition focus:border-blue-500"
+                placeholder="Enter your name"
+                required
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none ring-0 transition focus:border-blue-500"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">Password</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none ring-0 transition focus:border-blue-500"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {loading ? 'Please wait...' : authMode === 'login' ? 'Login' : 'Create account'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const location = useLocation();
   const currentPath = location.pathname;
+  const [currentUser, setCurrentUser] = useState(() => {
+    const storedUser = localStorage.getItem('customer-hub-user');
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+  const [authMode, setAuthMode] = useState('login');
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [authError, setAuthError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem('customer-hub-user', JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem('customer-hub-user');
+    }
+  }, [currentUser]);
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setAuthError('');
+
+    try {
+      const payload = authMode === 'register'
+        ? { name: formData.name, email: formData.email, password: formData.password, role: 'user' }
+        : { email: formData.email, password: formData.password };
+
+      const response = authMode === 'register'
+        ? await registerUser(payload)
+        : await loginUser(payload);
+
+      setCurrentUser(response.data.user);
+      setFormData({ name: '', email: '', password: '' });
+    } catch (error) {
+      setAuthError(error.response?.data?.message || 'Authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (currentUser?.email) {
+        await logoutUser(currentUser.email);
+      }
+    } catch (error) {
+      console.error('Logout failed:', error);
+    } finally {
+      setCurrentUser(null);
+    }
+  };
+
+  if (!currentUser) {
+    return (
+      <AuthPage
+        authMode={authMode}
+        setAuthMode={setAuthMode}
+        formData={formData}
+        setFormData={setFormData}
+        onSubmit={handleAuthSubmit}
+        error={authError}
+        loading={loading}
+      />
+    );
+  }
+
+  const displayName = currentUser?.name || 'User';
+  const initials = displayName
+    .split(' ')
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -138,13 +308,20 @@ function App() {
                 </button>
                 <div className="flex items-center gap-3 rounded-xl bg-slate-100 px-3 py-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
-                    AD
+                    {initials}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-800">Admin</p>
-                    <p className="text-xs text-slate-500">Super Admin</p>
+                    <p className="text-sm font-medium text-slate-800">{displayName}</p>
+                    <p className="text-xs capitalize text-slate-500">{currentUser.role || 'user'}</p>
                   </div>
                 </div>
+                <button
+                  onClick={handleLogout}
+                  className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:border-red-200 hover:text-red-600"
+                  title="Logout"
+                >
+                  <FiLogOut size={18} />
+                </button>
               </div>
             </div>
           </header>
