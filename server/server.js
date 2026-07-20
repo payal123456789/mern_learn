@@ -25,6 +25,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/users', userRoutes);
 
 
+
 mongoose
   .connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/customer-management')
   .then(() => {

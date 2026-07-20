@@ -90,4 +90,45 @@ router.post('/logout', async (req, res) => {
   }
 });
 
+router.put('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, password } = req.body;
+
+    if (!name || !email) {
+      return res.status(400).json({ message: 'Name and email are required' });
+    }
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const emailOwner = await User.findOne({ email });
+    if (emailOwner && emailOwner.id !== id) {
+      return res.status(409).json({ message: 'Email is already in use' });
+    }
+
+    user.name = name;
+    user.email = email;
+    if (password) {
+      user.password = password;
+    }
+
+    const savedUser = await user.save();
+
+    res.json({
+      message: 'Profile updated successfully',
+      user: {
+        id: savedUser._id,
+        name: savedUser.name,
+        email: savedUser.email,
+        role: savedUser.role
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update profile', error: error.message });
+  }
+});
+
 export default router;

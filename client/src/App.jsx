@@ -4,6 +4,7 @@ import { FiHome, FiUsers, FiSettings, FiBell, FiPlus, FiMenu, FiBox, FiLayers, F
 import ProductsPage from './pages/ProductsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import CustomersPage from './pages/CustomersPage';
+import ProfilePage from './pages/ProfilePage';
 import { loginUser, logoutUser, registerUser } from './services/api';
 
 const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
@@ -285,7 +286,7 @@ function App() {
             <SidebarLink to="/customers" icon={FiUsers} label="Customers" currentPath={currentPath} />
             <SidebarLink to="/products" icon={FiBox} label="Products" currentPath={currentPath} />
             <SidebarLink to="/categories" icon={FiLayers} label="Categories" currentPath={currentPath} />
-            <SidebarLink to="/settings" icon={FiSettings} label="Settings" currentPath={currentPath} />
+            <SidebarLink to="/profile" icon={FiSettings} label="Profile" currentPath={currentPath} />
           </nav>
         </aside>
 
@@ -332,7 +333,8 @@ function App() {
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
-              <Route path="/settings" element={<div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">Settings page coming soon.</div>} />
+              <Route path="/profile" element={<ProfilePage currentUser={currentUser} onUpdateUser={setCurrentUser} />} />
+              <Route path="/settings" element={<ProfilePage currentUser={currentUser} onUpdateUser={setCurrentUser} />} />
             </Routes>
           </div>
         </main>

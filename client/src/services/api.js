@@ -8,6 +8,7 @@ const api = axios.create({
 export const registerUser = (data) => api.post('/users/register', data);
 export const loginUser = (data) => api.post('/users/login', data);
 export const logoutUser = (email) => api.post('/users/logout', { email });
+export const updateUser = (id, data) => api.put(`/users/${id}`, data);
 
 export const getCustomers = () => api.get('/customers');
 export const createCustomer = (data) => api.post('/customers', data);
