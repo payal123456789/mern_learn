@@ -6,6 +6,7 @@ import customerRoutes from './src/routes/customerRoutes.js';
 import productRoutes from './src/routes/productRoutes.js';
 import categoryRoutes from './src/routes/categoryRoutes.js';
 import userRoutes from './src/routes/userRoutes.js';
+import settingRoutes from './src/routes/settingRoutes.js';
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/settings', settingRoutes);
 
 
 

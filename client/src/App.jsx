@@ -5,6 +5,7 @@ import ProductsPage from './pages/ProductsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import CustomersPage from './pages/CustomersPage';
 import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
 import { loginUser, logoutUser, registerUser } from './services/api';
 
 const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
@@ -287,6 +288,7 @@ function App() {
             <SidebarLink to="/products" icon={FiBox} label="Products" currentPath={currentPath} />
             <SidebarLink to="/categories" icon={FiLayers} label="Categories" currentPath={currentPath} />
             <SidebarLink to="/profile" icon={FiSettings} label="Profile" currentPath={currentPath} />
+            <SidebarLink to="/settings" icon={FiSettings} label="Settings" currentPath={currentPath} />
           </nav>
         </aside>
 
@@ -334,7 +336,7 @@ function App() {
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/profile" element={<ProfilePage currentUser={currentUser} onUpdateUser={setCurrentUser} />} />
-              <Route path="/settings" element={<ProfilePage currentUser={currentUser} onUpdateUser={setCurrentUser} />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Routes>
           </div>
         </main>
