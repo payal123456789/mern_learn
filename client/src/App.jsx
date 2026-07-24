@@ -6,7 +6,7 @@ import CategoriesPage from './pages/CategoriesPage';
 import CustomersPage from './pages/CustomersPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
-import { loginUser, logoutUser, registerUser } from './services/api';
+import { loginUser, logoutUser, registerUser, getCustomers, getProducts, getCategories } from './services/api';
 
 const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
   <Link
@@ -23,12 +23,57 @@ const SidebarLink = ({ to, icon: Icon, label, currentPath }) => (
 );
 
 function DashboardPage() {
+  const [stats, setStats] = useState({ totalCustomers: 0, totalProducts: 0, totalCategories: 0, activeCustomers: 0 });
+  const [recentCustomers, setRecentCustomers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      setLoading(true);
+      try {
+        const [customersRes, productsRes, categoriesRes] = await Promise.all([
+          getCustomers(),
+          getProducts(),
+          getCategories()
+        ]);
+
+        const customers = customersRes.data;
+        const products = productsRes.data;
+        const categories = categoriesRes.data;
+
+        const activeCustomers = customers.filter((customer) => customer.status === 'Active').length;
+        const recentCustomers = customers.slice(0, 5);
+
+        setStats({
+          totalCustomers: customers.length,
+          totalProducts: products.length,
+          totalCategories: categories.length,
+          activeCustomers
+        });
+        setRecentCustomers(recentCustomers);
+      } catch (error) {
+        console.error('Failed to load dashboard data', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDashboard();
+  }, []);
+
+  const statCards = [
+    { title: 'Total Customers', value: stats.totalCustomers, subtitle: 'Customers in system' },
+    { title: 'Active Customers', value: stats.activeCustomers, subtitle: 'Currently active' },
+    { title: 'Total Products', value: stats.totalProducts, subtitle: 'Products available' },
+    { title: 'Total Categories', value: stats.totalCategories, subtitle: 'Product categories' }
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-800">Dashboard</h1>
-          <p className="text-sm text-slate-500">Welcome back! Here is your customer overview.</p>
+          <p className="text-sm text-slate-500">Your live system metrics and recent customer activity.</p>
         </div>
         <button className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
           <FiPlus size={16} />
@@ -36,27 +81,23 @@ function DashboardPage() {
         </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {[
-          { title: 'Total Customers', value: '1,248', change: '+12.5%' },
-          { title: 'Active Clients', value: '892', change: '+8.2%' },
-          { title: 'Pending Follow-ups', value: '64', change: '-3.1%' }
-        ].map((card) => (
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {statCards.map((card) => (
           <div key={card.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm text-slate-500">{card.title}</p>
-            <div className="mt-3 flex items-end justify-between">
-              <h2 className="text-3xl font-semibold text-slate-800">{card.value}</h2>
-              <span className="text-sm font-medium text-emerald-500">{card.change}</span>
+            <div className="mt-3 flex items-end justify-between gap-4">
+              <h2 className="text-3xl font-semibold text-slate-800">{loading ? '—' : card.value}</h2>
+              <span className="text-sm text-slate-400">{card.subtitle}</span>
             </div>
           </div>
         ))}
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 className="text-lg font-semibold text-slate-800">Recent Customers</h3>
-            <p className="text-sm text-slate-500">Latest customer activity in the system.</p>
+            <p className="text-sm text-slate-500">Recently added or updated customer records.</p>
           </div>
           <button className="text-sm font-medium text-blue-600">View all</button>
         </div>
@@ -72,22 +113,28 @@ function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-              <tr>
-                <td className="px-3 py-3">Ava Martinez</td>
-                <td className="px-3 py-3">ava@example.com</td>
-                <td className="px-3 py-3">BluePeak</td>
-                <td className="px-3 py-3">
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">Active</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="px-3 py-3">Noah Kim</td>
-                <td className="px-3 py-3">noah@example.com</td>
-                <td className="px-3 py-3">noah@example.com</td>
-                <td className="px-3 py-3">
-                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">Pending</span>
-                </td>
-              </tr>
+              {loading ? (
+                <tr>
+                  <td colSpan={4} className="px-3 py-10 text-center text-slate-500">Loading recent customers...</td>
+                </tr>
+              ) : recentCustomers.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-3 py-10 text-center text-slate-500">No recent customers found</td>
+                </tr>
+              ) : (
+                recentCustomers.map((customer) => (
+                  <tr key={customer._id}>
+                    <td className="px-3 py-3">{customer.name}</td>
+                    <td className="px-3 py-3">{customer.email}</td>
+                    <td className="px-3 py-3">{customer.company || '—'}</td>
+                    <td className="px-3 py-3">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${customer.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : customer.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700'}`}>
+                        {customer.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
